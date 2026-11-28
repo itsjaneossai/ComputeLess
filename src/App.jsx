@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import SolanaWalletCard from "./components/SolanaWalletCard.jsx";
 import { WalletButton } from "@pollar/react";
+import { loadCloudState, saveCloudState } from "./lib/stateSync";
 
 function usePersistentState(key, initialValue) {
   const [state, setState] = useState(() => {
@@ -14,9 +15,42 @@ function usePersistentState(key, initialValue) {
     }
   });
 
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function syncFromCloud() {
+      try {
+        const cloudState = await loadCloudState(key);
+
+        if (!cancelled && cloudState !== null) {
+          setState(cloudState);
+          localStorage.setItem(key, JSON.stringify(cloudState));
+        }
+      } catch (error) {
+        console.warn(`Cloud loading failed for ${key}:`, error);
+      } finally {
+        if (!cancelled) setLoaded(true);
+      }
+    }
+
+    syncFromCloud();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(state));
-  }, [key, state]);
+
+    if (loaded) {
+      saveCloudState(key, state).catch((error) => {
+        console.warn(`Cloud saving failed for ${key}:`, error);
+      });
+    }
+  }, [key, state, loaded]);
 
   return [state, setState];
 }
