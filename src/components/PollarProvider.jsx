@@ -7,7 +7,6 @@ export default function PollarProvider({ children }) {
             client={{
                 apiKey: import.meta.env.VITE_POLLAR_KEY,
             }}
-            appConfig={{}}
         >
             {children}
         </Provider>
