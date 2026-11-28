@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import SolanaWalletCard from "./components/SolanaWalletCard.jsx";
+import { WalletButton } from "@pollar/react";
 
 function usePersistentState(key, initialValue) {
   const [state, setState] = useState(() => {
@@ -1310,6 +1312,7 @@ function WalletPage() {
     points: "+50",
   }));
 
+
   return (
     <div className="space-y-space-xl">
       <div>
@@ -1325,6 +1328,13 @@ function WalletPage() {
           Track your rewards and points earned.
         </p>
       </div>
+
+      <SolanaWalletCard />
+
+      <div className="flex flex-wrap gap-3 mt-4">
+        <WalletButton />
+      </div>
+
 
       <div className="relative overflow-hidden rounded-2xl bg-primary-container text-on-primary-container p-space-xl">
         <div className="absolute right-0 top-0 opacity-10">
