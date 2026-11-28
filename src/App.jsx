@@ -661,12 +661,10 @@ function AIAgentPage() {
     setPrompt("");
     setLoading(true);
 
-    try {
-      const history = messages.map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        text: m.text,
-      }));
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
+    try {
       const response = await fetch("http://localhost:3001/api/chat", {
         method: "POST",
         headers: {
@@ -676,12 +674,13 @@ function AIAgentPage() {
           message: trimmed,
           history,
         }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Something went wrong.");
+        throw new Error(data.error || `Server error (${response.status})`);
       }
 
       setMessages((prev) => [
@@ -692,20 +691,25 @@ function AIAgentPage() {
         },
       ]);
     } catch (error) {
+      const errorMessage =
+        error.name === "AbortError"
+          ? "The AI request took too long (60 seconds). Please try a shorter prompt."
+          : error.message === "Failed to fetch"
+            ? "Cannot reach the AI server. Check that the backend is running on port 3001."
+            : error.message;
+
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          text:
-            "I couldn't connect to the AI server. Please check that your backend is running at http://localhost:3001 and try again.\n\nError: " +
-            error.message,
+          text: `AI request failed: ${errorMessage}`,
         },
       ]);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }
-
   return (
     <div className="max-w-5xl mx-auto space-y-space-lg">
       <div>
