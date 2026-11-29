@@ -7,6 +7,8 @@ export default function PollarProvider({ children }) {
             client={{
                 apiKey: import.meta.env.VITE_POLLAR_KEY,
             }}
+            // Avoid blocking login UI on remote application-config loading.
+            appConfig={{}}
         >
             {children}
         </Provider>
