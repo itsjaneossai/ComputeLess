@@ -1533,7 +1533,8 @@ function PageContent({ active, setActive, completed, setCompleted }) {
 /* ---------------- APP ---------------- */
 
 export default function App() {
-  const [active, setActive] = useState("dashboard");\n  const [completed, setCompleted] = usePersistentState("computeless_challenges", [true, true, true, true, false, false, false]);
+  const [active, setActive] = useState("dashboard");
+  const [completed, setCompleted] = usePersistentState("computeless_challenges", [true, true, true, true, false, false, false]);
 
   return (
     <>
