@@ -697,7 +697,7 @@ function AIAgentPage() {
         error.name === "AbortError"
           ? "The AI request took too long (60 seconds). Please try a shorter prompt."
           : error.message === "Failed to fetch"
-            ? "Cannot reach the AI server. Check that the backend is running on port 3001."
+            ? "Cannot reach the AI server. Check your internet connection and the deployed backend URL."
             : error.message;
 
       setMessages((prev) => [
