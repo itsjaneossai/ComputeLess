@@ -16,6 +16,7 @@ It combines AI assistance, research capabilities, usage insights and gamified ch
 - **State Persistence:** Persist supported application state using Supabase.
 - **Solana Integration:** Includes a wallet-related integration.
 - **Pollar Integration:** Includes Pollar-related functionality.
+- **Usage Tracking:** Track successful AI requests locally, with token counts and insights presented as estimates rather than measured provider-wide usage.
 
 ## 🛠️ Tech Stack
 
