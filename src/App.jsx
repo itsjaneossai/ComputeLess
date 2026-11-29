@@ -5,6 +5,8 @@ import SolanaWalletCard from "./components/SolanaWalletCard.jsx";
 import { WalletButton } from "@pollar/react";
 import { loadCloudState, saveCloudState } from "./lib/stateSync";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
 function usePersistentState(key, initialValue) {
   const [state, setState] = useState(() => {
     try {
@@ -143,7 +145,7 @@ function Sidebar({ active, setActive }) {
             className={
               "flex items-center gap-space-sm px-space-md py-space-sm transition-colors " +
               (active === n.path
-                ? "bg-primary-container text-on-primary-container font-bold rounded-lg"
+                ? "bg-secondary text-white font-bold rounded-lg"
                 : "rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")
             }
           >
@@ -241,7 +243,7 @@ function MobileNav({ active, setActive }) {
 
 /* ---------------- DASHBOARD ---------------- */
 
-function MetricCards() {
+function MetricCards({ completed }) {
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-space-xl">
       <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
@@ -327,7 +329,7 @@ function MetricCards() {
         </div>
 
         <div className="flex items-baseline gap-space-sm">
-          <span className="font-display-lg text-display-lg text-on-surface">4</span>
+          <span className="font-display-lg text-display-lg text-on-surface">{completed.filter(Boolean).length}</span>
           <span className="font-title-md text-title-md text-on-surface-variant">
             of 7
           </span>
@@ -337,11 +339,11 @@ function MetricCards() {
           <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
             <div
               className="h-full bg-secondary rounded-full transition-all duration-500"
-              style={{ width: "57%" }}
+              style={{ width: `${(completed.filter(Boolean).length / 7) * 100}%` }}
             ></div>
           </div>
           <span className="font-label-sm text-label-sm text-on-surface-variant">
-            3 remaining this week
+            {7 - completed.filter(Boolean).length} remaining this week
           </span>
         </div>
       </div>
@@ -491,7 +493,7 @@ function AgentInsight({ setActive }) {
   );
 }
 
-function BottomRow() {
+function BottomRow({ completed }) {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
       <div className={`${card} flex flex-col justify-between gap-space-lg`}>
@@ -515,12 +517,12 @@ function BottomRow() {
               Compute Impact Meter
             </span>
             <span className="font-label-md text-label-md text-on-surface">
-              57% complete
+              {Math.round((completed.filter(Boolean).length / 7) * 100)}% complete
             </span>
           </div>
 
           <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden flex">
-            <div className="h-full bg-secondary transition-all duration-500" style={{ width: "42%" }}></div>
+            <div className="h-full bg-secondary transition-all duration-500" style={{ width: `${(completed.filter(Boolean).length / 7) * 100}%` }}></div>
             <div className="h-full bg-tertiary-fixed-dim transition-all duration-500" style={{ width: "15%" }}></div>
           </div>
         </div>
@@ -530,14 +532,14 @@ function BottomRow() {
             <span className="font-body-sm text-body-sm text-on-surface-variant">
               Completed actions
             </span>
-            <span className="font-title-md text-title-md text-on-surface">4</span>
+            <span className="font-title-md text-title-md text-on-surface">{completed.filter(Boolean).length}</span>
           </div>
 
           <div className="bg-surface-container-low rounded-lg p-space-md flex items-center justify-between">
             <span className="font-body-sm text-body-sm text-on-surface-variant">
               Remaining actions
             </span>
-            <span className="font-title-md text-title-md text-on-surface">3</span>
+            <span className="font-title-md text-title-md text-on-surface">{7 - completed.filter(Boolean).length}</span>
           </div>
         </div>
       </div>
@@ -584,7 +586,7 @@ function BottomRow() {
   );
 }
 
-function Dashboard({ setActive }) {
+function Dashboard({ setActive, completed }) {
   return (
     <>
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
@@ -617,14 +619,14 @@ function Dashboard({ setActive }) {
         </div>
       </section>
 
-      <MetricCards />
+      <MetricCards completed={completed} />
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-space-xl">
         <WeeklyChart />
         <AgentInsight setActive={setActive} />
       </section>
 
-      <BottomRow />
+      <BottomRow completed={completed} />
     </>
   );
 }
@@ -665,14 +667,14 @@ function AIAgentPage() {
     const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     try {
-      const response = await fetch("http://localhost:3001/api/chat", {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           message: trimmed,
-          history,
+          history: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", text: m.text })),
         }),
         signal: controller.signal,
       });
@@ -695,7 +697,7 @@ function AIAgentPage() {
         error.name === "AbortError"
           ? "The AI request took too long (60 seconds). Please try a shorter prompt."
           : error.message === "Failed to fetch"
-            ? "Cannot reach the AI server. Check that the backend is running on port 3001."
+            ? "Cannot reach the AI server. Check your internet connection and the deployed backend URL."
             : error.message;
 
       setMessages((prev) => [
@@ -822,7 +824,7 @@ function AIAgentPage() {
                 >
                   <div
                     className={`max-w-[85%] rounded-xl p-space-md ${m.role === "user"
-                      ? "bg-primary-container text-on-primary-container"
+                      ? "bg-secondary text-white"
                       : "bg-surface-container-low text-on-surface"
                       }`}
                   >
@@ -879,7 +881,7 @@ function AIAgentPage() {
             <button
               type="submit"
               disabled={!prompt.trim() || loading}
-              className="rounded-xl bg-primary-container text-on-primary-container px-space-lg py-space-md disabled:opacity-40 hover:bg-primary transition-colors"
+              className="rounded-xl bg-secondary text-white px-space-lg py-space-md disabled:opacity-40 hover:opacity-90 transition-colors"
             >
               <Icon name="send" />
             </button>
@@ -893,7 +895,7 @@ function AIAgentPage() {
 
 /* ---------------- INSIGHTS PAGE ---------------- */
 
-function InsightsPage() {
+function InsightsPage({ completed }) {
   const [period, setPeriod] = useState("This week");
 
   return (
@@ -907,7 +909,7 @@ function InsightsPage() {
             Insights
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Understand your AI habits and identify opportunities.
+            Understand your challenge progress and rewards.
           </p>
         </div>
 
@@ -927,20 +929,20 @@ function InsightsPage() {
           {
             icon: "chat",
             label: "Total interactions",
-            value: "128",
-            sub: "AI requests",
+            value: String(completed.filter(Boolean).length) + " / 7",
+            sub: "Challenges completed",
           },
           {
             icon: "eco",
             label: "Efficiency score",
-            value: "82/100",
-            sub: "Above your previous score",
+            value: String(completed.filter(Boolean).length * 50) + " pts",
+            sub: "Challenge reward points",
           },
           {
             icon: "trending_down",
             label: "Usage change",
-            value: "-14%",
-            sub: "Compared with last period",
+            value: String(Math.round(completed.filter(Boolean).length / 7 * 100)) + "%",
+            sub: "Challenge completion rate",
           },
         ].map((m) => (
           <div key={m.label} className={`${card} space-y-space-md`}>
@@ -1020,13 +1022,8 @@ function InsightsPage() {
 
 /* ---------------- CHALLENGES PAGE ---------------- */
 
-function ChallengesPage() {
-  const [completed, setCompleted] = usePersistentState(
-    "computeless_challenges",
-    [true, true, true, true, false, false, false]
-  );
-
-  const challenges = [
+function ChallengesPage({ completed, setCompleted }) {
+const challenges = [
     {
       title: "Think Before You Prompt",
       description: "Plan your question before sending it to AI.",
@@ -1181,55 +1178,55 @@ function ChallengesPage() {
 
 /* ---------------- ACHIEVEMENTS PAGE ---------------- */
 
-function AchievementsPage() {
+function AchievementsPage({ completed }) {
   const achievements = [
     {
       icon: "rocket_launch",
       title: "First Steps",
       description: "Start your AI efficiency journey.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 1,
     },
     {
       icon: "psychology",
       title: "Thoughtful Prompter",
       description: "Use thoughtful prompting techniques.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 2,
     },
     {
       icon: "eco",
       title: "Eco Minded",
       description: "Make progress toward more efficient AI usage.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 3,
     },
     {
       icon: "flag",
       title: "Challenge Champion",
       description: "Complete four challenges.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 4,
     },
     {
       icon: "repeat",
       title: "Context Keeper",
       description: "Reuse context across multiple tasks.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 5,
     },
     {
       icon: "military_tech",
       title: "Efficiency Master",
       description: "Reach an efficiency score of 95.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 7,
     },
     {
       icon: "workspace_premium",
       title: "Consistency",
       description: "Stay consistent with your weekly goals.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 6,
     },
     {
       icon: "stars",
       title: "AI Explorer",
       description: "Explore a variety of AI workflows.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 7,
     },
   ];
 
@@ -1508,22 +1505,22 @@ function WalletPage() {
 
 /* ---------------- PAGE SWITCHER ---------------- */
 
-function PageContent({ active, setActive }) {
+function PageContent({ active, setActive, completed, setCompleted }) {
   switch (active) {
     case "dashboard":
-      return <Dashboard setActive={setActive} />;
+      return <Dashboard setActive={setActive} completed={completed} />;
 
     case "ai-agent":
       return <AIAgentPage />;
 
     case "insights":
-      return <InsightsPage />;
+      return <InsightsPage completed={completed} />;
 
     case "challenges":
-      return <ChallengesPage />;
+      return <ChallengesPage completed={completed} setCompleted={setCompleted} />;
 
     case "achievements":
-      return <AchievementsPage />;
+      return <AchievementsPage completed={completed} />;
 
     case "wallet":
       return <WalletPage />;
@@ -1537,6 +1534,7 @@ function PageContent({ active, setActive }) {
 
 export default function App() {
   const [active, setActive] = useState("dashboard");
+  const [completed, setCompleted] = usePersistentState("computeless_challenges", [true, true, true, true, false, false, false]);
 
   return (
     <>
@@ -1547,7 +1545,7 @@ export default function App() {
 
         <main className="relative pt-16 pb-20 lg:pb-space-xl bg-surface min-h-screen">
           <div className="w-full px-margin py-space-lg">
-            <PageContent active={active} setActive={setActive} />
+            <PageContent active={active} setActive={setActive} completed={completed} setCompleted={setCompleted} />
           </div>
         </main>
       </div>

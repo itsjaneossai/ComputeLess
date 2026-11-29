@@ -84,10 +84,10 @@ export default function SolanaWalletCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-violet-600">
+          <p className="text-sm font-medium text-emerald-600">
             SOLANA WALLET
           </p>
           <h2 className="mt-1 text-xl font-bold text-gray-900">
@@ -95,13 +95,13 @@ export default function SolanaWalletCard() {
           </h2>
         </div>
 
-        <div className="rounded-xl bg-violet-100 p-3 text-xl">
+        <div className="rounded-xl bg-emerald-100 p-3 text-xl">
           ◎
         </div>
       </div>
 
-      <div className="mb-5 rounded-xl bg-gradient-to-br from-violet-700 to-indigo-600 p-5 text-white">
-        <p className="text-sm text-violet-100">
+      <div className="mb-5 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 p-5 text-white">
+        <p className="text-sm text-emerald-100">
           Devnet balance
         </p>
 
@@ -113,7 +113,7 @@ export default function SolanaWalletCard() {
               : "— SOL"}
         </p>
 
-        <p className="mt-2 text-xs text-violet-100">
+        <p className="mt-2 text-xs text-emerald-100">
           Test network · Solana Devnet
         </p>
       </div>
@@ -152,7 +152,7 @@ export default function SolanaWalletCard() {
               type="button"
               onClick={loadBalance}
               disabled={loading}
-              className="rounded-xl border border-violet-200 px-4 py-3 font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50"
+              className="rounded-xl border border-emerald-200 px-4 py-3 font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
             >
               {loading ? "Refreshing..." : "Refresh balance"}
             </button>
@@ -161,7 +161,7 @@ export default function SolanaWalletCard() {
               type="button"
               onClick={requestDevnetSOL}
               disabled={airdropLoading}
-              className="rounded-xl bg-violet-600 px-4 py-3 font-medium text-white hover:bg-violet-700 disabled:opacity-50"
+              className="rounded-xl bg-emerald-600 px-4 py-3 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {airdropLoading ? "Requesting..." : "Get test SOL"}
             </button>
