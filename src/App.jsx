@@ -586,7 +586,7 @@ function BottomRow() {
   );
 }
 
-function Dashboard({ setActive }) {
+function Dashboard({ setActive, completed }) {
   return (
     <>
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
@@ -895,7 +895,7 @@ function AIAgentPage() {
 
 /* ---------------- INSIGHTS PAGE ---------------- */
 
-function InsightsPage() {
+function InsightsPage({ completed }) {
   const [period, setPeriod] = useState("This week");
 
   return (
@@ -909,7 +909,7 @@ function InsightsPage() {
             Insights
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Understand your AI habits and identify opportunities.
+            Understand your challenge progress and rewards.
           </p>
         </div>
 
@@ -929,20 +929,20 @@ function InsightsPage() {
           {
             icon: "chat",
             label: "Total interactions",
-            value: "128",
-            sub: "AI requests",
+            value: String(completed.filter(Boolean).length) + " / 7",
+            sub: "Challenges completed",
           },
           {
             icon: "eco",
             label: "Efficiency score",
-            value: "82/100",
-            sub: "Above your previous score",
+            value: String(completed.filter(Boolean).length * 50) + " pts",
+            sub: "Challenge reward points",
           },
           {
             icon: "trending_down",
             label: "Usage change",
-            value: "-14%",
-            sub: "Compared with last period",
+            value: String(Math.round(completed.filter(Boolean).length / 7 * 100)) + "%",
+            sub: "Challenge completion rate",
           },
         ].map((m) => (
           <div key={m.label} className={`${card} space-y-space-md`}>
@@ -1022,7 +1022,7 @@ function InsightsPage() {
 
 /* ---------------- CHALLENGES PAGE ---------------- */
 
-function ChallengesPage() {
+function ChallengesPage({ completed, setCompleted }) {
   const [completed, setCompleted] = usePersistentState(
     "computeless_challenges",
     [true, true, true, true, false, false, false]
@@ -1183,7 +1183,7 @@ function ChallengesPage() {
 
 /* ---------------- ACHIEVEMENTS PAGE ---------------- */
 
-function AchievementsPage() {
+function AchievementsPage({ completed }) {
   const achievements = [
     {
       icon: "rocket_launch",
@@ -1510,22 +1510,22 @@ function WalletPage() {
 
 /* ---------------- PAGE SWITCHER ---------------- */
 
-function PageContent({ active, setActive }) {
+function PageContent({ active, setActive, completed, setCompleted }) {
   switch (active) {
     case "dashboard":
-      return <Dashboard setActive={setActive} />;
+      return <Dashboard setActive={setActive} completed={completed} />;
 
     case "ai-agent":
       return <AIAgentPage />;
 
     case "insights":
-      return <InsightsPage />;
+      return <InsightsPage completed={completed} />;
 
     case "challenges":
-      return <ChallengesPage />;
+      return <ChallengesPage completed={completed} setCompleted={setCompleted} />;
 
     case "achievements":
-      return <AchievementsPage />;
+      return <AchievementsPage completed={completed} />;
 
     case "wallet":
       return <WalletPage />;
@@ -1538,7 +1538,7 @@ function PageContent({ active, setActive }) {
 /* ---------------- APP ---------------- */
 
 export default function App() {
-  const [active, setActive] = useState("dashboard");
+  const [active, setActive] = useState("dashboard");\n  const [completed, setCompleted] = usePersistentState("computeless_challenges", [true, true, true, true, false, false, false]);
 
   return (
     <>
@@ -1549,7 +1549,7 @@ export default function App() {
 
         <main className="relative pt-16 pb-20 lg:pb-space-xl bg-surface min-h-screen">
           <div className="w-full px-margin py-space-lg">
-            <PageContent active={active} setActive={setActive} />
+            <PageContent active={active} setActive={setActive} completed={completed} setCompleted={setCompleted} />
           </div>
         </main>
       </div>
