@@ -243,207 +243,55 @@ function MobileNav({ active, setActive }) {
 
 /* ---------------- DASHBOARD ---------------- */
 
-function MetricCards({ completed }) {
+function MetricCards({ completed, usage }) {
+  const count = usage.length;
+  const promptChars = usage.reduce((sum, item) => sum + (item.promptChars || 0), 0);
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-space-xl">
-      <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
-        <div className="flex items-center justify-between">
-          <span className="font-label-md text-label-md text-on-surface-variant">
-            AI interactions
-          </span>
-          <Icon name="chat_bubble_outline" className="text-on-surface-variant" />
-        </div>
-
-        <div className="flex items-baseline gap-space-sm">
-          <span className="font-display-lg text-display-lg text-on-surface">128</span>
-          <span className="font-body-sm text-body-sm text-on-surface-variant">
-            this week
-          </span>
-        </div>
-
-        <div className="flex items-center">
-          <span className="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-secondary-fixed/40 text-on-secondary-fixed-variant font-label-sm text-label-sm">
-            <Icon name="trending_down" size={14} />
-            <span>-14% vs last week</span>
-          </span>
-        </div>
-      </div>
-
-      <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
-        <div className="flex items-center justify-between">
-          <span className="font-label-md text-label-md text-on-surface-variant">
-            Efficiency score
-          </span>
-          <Icon name="eco" className="text-secondary" />
-        </div>
-
-        <div className="flex items-center justify-between gap-space-md">
-          <div className="flex items-baseline gap-space-xs">
-            <span className="font-display-lg text-display-lg text-on-surface">82</span>
-            <span className="font-title-md text-title-md text-on-surface-variant">
-              /100
-            </span>
+      {[
+        { label: "Successful AI requests", value: count, icon: "chat_bubble_outline", note: "Tracked in this browser/app state" },
+        { label: "Prompt characters", value: promptChars.toLocaleString(), icon: "text_fields", note: "Across tracked requests" },
+        { label: "Challenges completed", value: completed.filter(Boolean).length + " / 7", icon: "flag", note: "Challenge progress" },
+        { label: "Estimated prompt tokens", value: usage.reduce((sum, item) => sum + (item.estimatedPromptTokens || 0), 0).toLocaleString(), icon: "bolt", note: "Character-based estimate (~4 chars/token)" },
+      ].map((item) => (
+        <div key={item.label} className={card + " flex flex-col justify-between gap-space-md"}>
+          <div className="flex items-center justify-between">
+            <span className="font-label-md text-label-md text-on-surface-variant">{item.label}</span>
+            <Icon name={item.icon} className="text-secondary" />
           </div>
-
-          <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-            <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
-              <circle
-                className="text-surface-container-high"
-                cx="28"
-                cy="28"
-                fill="none"
-                r="22"
-                stroke="currentColor"
-                strokeWidth="5"
-              />
-              <circle
-                className="text-secondary transition-all duration-700"
-                cx="28"
-                cy="28"
-                fill="none"
-                r="22"
-                stroke="currentColor"
-                strokeDasharray="138.23"
-                strokeDashoffset="24.88"
-                strokeLinecap="round"
-                strokeWidth="5"
-              />
-            </svg>
-            <span className="absolute font-label-sm text-label-sm text-on-surface">
-              82%
-            </span>
-          </div>
+          <span className="font-display-lg text-display-lg text-on-surface">{item.value}</span>
+          <span className="font-body-sm text-body-sm text-on-surface-variant">{item.note}</span>
         </div>
-
-        <span className="font-body-sm text-body-sm text-on-surface-variant">
-          Optimal prompt-to-output ratio
-        </span>
-      </div>
-
-      <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
-        <div className="flex items-center justify-between">
-          <span className="font-label-md text-label-md text-on-surface-variant">
-            Challenges completed
-          </span>
-          <Icon name="flag" className="text-on-surface-variant" />
-        </div>
-
-        <div className="flex items-baseline gap-space-sm">
-          <span className="font-display-lg text-display-lg text-on-surface">{completed.filter(Boolean).length}</span>
-          <span className="font-title-md text-title-md text-on-surface-variant">
-            of 7
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-space-xs">
-          <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-            <div
-              className="h-full bg-secondary rounded-full transition-all duration-500"
-              style={{ width: `${(completed.filter(Boolean).length / 7) * 100}%` }}
-            ></div>
-          </div>
-          <span className="font-label-sm text-label-sm text-on-surface-variant">
-            {7 - completed.filter(Boolean).length} remaining this week
-          </span>
-        </div>
-      </div>
-
-      <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
-        <div className="flex items-center justify-between">
-          <span className="font-label-md text-label-md text-on-surface-variant">
-            Sustainability estimate
-          </span>
-          <Icon name="bolt" className="text-on-surface-variant" />
-        </div>
-
-        <div className="flex items-baseline gap-space-xs">
-          <span className="font-display-lg text-display-lg text-on-surface">
-            ~1.4
-          </span>
-          <span className="font-title-md text-title-md text-on-surface-variant">
-            kWh saved
-          </span>
-        </div>
-
-        <div className="flex items-center">
-          <span className="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
-            <Icon name="info" size={14} />
-            <span>Illustrative estimate</span>
-          </span>
-        </div>
-      </div>
+      ))}
     </section>
   );
 }
 
-function WeeklyChart() {
+function WeeklyChart({ usage = [] }) {
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    return { date: date.toISOString().slice(0, 10), day: date.toLocaleDateString(undefined, { weekday: "short" }) };
+  });
+  const counts = days.map((day) => usage.filter((item) => item.date === day.date).length);
+  const max = Math.max(1, ...counts);
   return (
     <div className={`lg:col-span-8 ${card} flex flex-col justify-between gap-space-lg`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-        <div>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">
-            Weekly AI usage
-          </h2>
-          <p className="font-body-sm text-body-sm text-on-surface-variant">
-            Daily interactions compared with previous week
-          </p>
-        </div>
-
-        <div className="flex items-center gap-space-md">
-          <div className="flex items-center gap-space-xs">
-            <span className="w-3 h-3 rounded-sm bg-primary-container"></span>
-            <span className="font-label-sm text-label-sm text-on-surface-variant">
-              This week
-            </span>
-          </div>
-
-          <div className="flex items-center gap-space-xs">
-            <span className="w-3 h-3 rounded-sm bg-surface-container-highest"></span>
-            <span className="font-label-sm text-label-sm text-on-surface-variant">
-              Last week
-            </span>
-          </div>
-        </div>
+      <div>
+        <h2 className="font-headline-sm text-headline-sm text-on-surface">Tracked AI requests</h2>
+        <p className="font-body-sm text-body-sm text-on-surface-variant">Requests recorded by ComputeLess. This is not total external AI usage.</p>
       </div>
-
-      <div className="relative w-full pt-space-md">
-        <div className="grid grid-cols-7 gap-space-sm sm:gap-space-md items-end h-52 pt-space-md">
-          {WEEK.map((d) => (
-            <div
-              key={d.day}
-              className="group flex flex-col items-center gap-space-sm h-full justify-end"
-            >
-              <div className="w-full flex items-end justify-center gap-1 h-40">
-                <div
-                  className="w-3 sm:w-4 bg-surface-container-highest rounded-t-sm transition-all duration-300"
-                  style={{ height: `${d.last}%` }}
-                  title={`Last week: ${d.lastN}`}
-                ></div>
-
-                <div
-                  className="w-3 sm:w-4 bg-primary-container group-hover:bg-secondary rounded-t-sm transition-all duration-300"
-                  style={{ height: `${d.now}%` }}
-                  title={`This week: ${d.nowN}`}
-                ></div>
-              </div>
-
-              <span className="font-label-sm text-label-sm text-on-surface-variant">
-                {d.day}
-              </span>
+      <div className="grid grid-cols-7 gap-space-sm items-end h-52">
+        {days.map((day, index) => (
+          <div key={day.date} className="flex flex-col items-center justify-end gap-space-sm h-full">
+            <div className="w-full h-40 flex items-end justify-center">
+              <div title={counts[index] + " request(s)"} className="w-5 rounded-t bg-primary-container" style={{ height: `${counts[index] ? Math.max(6, counts[index] / max * 100) : 0}%` }} />
             </div>
-          ))}
-        </div>
+            <span className="font-label-sm text-label-sm text-on-surface-variant">{day.day}</span>
+          </div>
+        ))}
       </div>
-
-      <div className="flex items-center justify-between pt-space-sm bg-surface-container-low rounded-lg px-space-md py-space-sm">
-        <span className="font-body-sm text-body-sm text-on-surface-variant">
-          Peak efficiency day:{" "}
-          <strong className="text-on-surface font-medium">Thursday</strong>
-        </span>
-        <span className="font-label-sm text-label-sm text-secondary">
-          -14% total weekly volume
-        </span>
-      </div>
+      <div className="bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-on-surface-variant">Last 7 days: {counts.reduce((sum, count) => sum + count, 0)} tracked request(s)</div>
     </div>
   );
 }
@@ -586,7 +434,7 @@ function BottomRow({ completed }) {
   );
 }
 
-function Dashboard({ setActive, completed }) {
+function Dashboard({ setActive, completed, usage }) {
   return (
     <>
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
@@ -619,10 +467,10 @@ function Dashboard({ setActive, completed }) {
         </div>
       </section>
 
-      <MetricCards completed={completed} />
+      <MetricCards completed={completed} usage={usage} />
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-space-xl">
-        <WeeklyChart />
+        <WeeklyChart usage={usage} />
         <AgentInsight setActive={setActive} />
       </section>
 
@@ -633,7 +481,7 @@ function Dashboard({ setActive, completed }) {
 
 /* ---------------- AI AGENT PAGE ---------------- */
 
-function AIAgentPage() {
+function AIAgentPage({ onSuccessfulRequest }) {
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState([]);
   const [showTips, setShowTips] = useState(true);
@@ -692,6 +540,7 @@ function AIAgentPage() {
           text: data.reply,
         },
       ]);
+      onSuccessfulRequest?.({ promptChars: trimmed.length, estimatedPromptTokens: Math.ceil(trimmed.length / 4), date: new Date().toISOString().slice(0, 10) });
     } catch (error) {
       const errorMessage =
         error.name === "AbortError"
@@ -895,127 +744,33 @@ function AIAgentPage() {
 
 /* ---------------- INSIGHTS PAGE ---------------- */
 
-function InsightsPage({ completed }) {
+function InsightsPage({ completed, usage }) {
   const [period, setPeriod] = useState("This week");
-
+  const now = new Date();
+  const cutoff = new Date(now);
+  if (period === "This week") cutoff.setDate(now.getDate() - 6);
+  else if (period === "This month") cutoff.setDate(now.getDate() - 29);
+  else cutoff.setDate(now.getDate() - 364);
+  const selected = usage.filter((item) => new Date(item.date + "T00:00:00") >= cutoff);
+  const chars = selected.reduce((sum, item) => sum + (item.promptChars || 0), 0);
+  const tokens = selected.reduce((sum, item) => sum + (item.estimatedPromptTokens || 0), 0);
+  const metrics = [
+    { icon: "chat", label: "Successful requests", value: selected.length, sub: "Requests recorded by this app" },
+    { icon: "text_fields", label: "Prompt characters", value: chars.toLocaleString(), sub: "Input text recorded" },
+    { icon: "bolt", label: "Estimated prompt tokens", value: tokens.toLocaleString(), sub: "Rough estimate: 4 characters per token" },
+    { icon: "flag", label: "Challenges completed", value: completed.filter(Boolean).length + " / 7", sub: "Current challenge progress" },
+  ];
   return (
     <div className="space-y-space-xl">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-space-md">
-        <div>
-          <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-            Analytics
-          </span>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface">
-            Insights
-          </h1>
-          <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Understand your challenge progress and rewards.
-          </p>
-        </div>
-
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          className="rounded-lg bg-surface-container-low text-on-surface px-space-md py-space-sm outline-none"
-        >
-          <option>This week</option>
-          <option>This month</option>
-          <option>This year</option>
-        </select>
+        <div><span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Analytics</span><h1 className="font-headline-lg text-headline-lg text-on-surface">Insights</h1><p className="font-body-lg text-body-lg text-on-surface-variant">A view of requests and prompt text tracked by ComputeLess, not all AI usage across your devices.</p></div>
+        <select value={period} onChange={(e) => setPeriod(e.target.value)} className="rounded-lg bg-surface-container-low text-on-surface px-space-md py-space-sm outline-none"><option>This week</option><option>This month</option><option>This year</option></select>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter">
-        {[
-          {
-            icon: "chat",
-            label: "Total interactions",
-            value: String(completed.filter(Boolean).length) + " / 7",
-            sub: "Challenges completed",
-          },
-          {
-            icon: "eco",
-            label: "Efficiency score",
-            value: String(completed.filter(Boolean).length * 50) + " pts",
-            sub: "Challenge reward points",
-          },
-          {
-            icon: "trending_down",
-            label: "Usage change",
-            value: String(Math.round(completed.filter(Boolean).length / 7 * 100)) + "%",
-            sub: "Challenge completion rate",
-          },
-        ].map((m) => (
-          <div key={m.label} className={`${card} space-y-space-md`}>
-            <div className="flex items-center justify-between">
-              <span className="font-label-md text-label-md text-on-surface-variant">
-                {m.label}
-              </span>
-              <Icon name={m.icon} className="text-secondary" />
-            </div>
-            <h2 className="font-display-lg text-display-lg text-on-surface">
-              {m.value}
-            </h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              {m.sub}
-            </p>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+        {metrics.map((m) => <div key={m.label} className={card + " space-y-space-md"}><div className="flex items-center justify-between"><span className="font-label-md text-label-md text-on-surface-variant">{m.label}</span><Icon name={m.icon} className="text-secondary" /></div><h2 className="font-display-lg text-display-lg text-on-surface">{m.value}</h2><p className="font-body-sm text-body-sm text-on-surface-variant">{m.sub}</p></div>)}
       </div>
-
-      <div className={`${card} space-y-space-lg`}>
-        <div>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">
-            Usage trends
-          </h2>
-          <p className="font-body-sm text-body-sm text-on-surface-variant">
-            {period} usage overview
-          </p>
-        </div>
-        <WeeklyChart />
-      </div>
-
-      <div className={`${card} space-y-space-lg`}>
-        <h2 className="font-headline-sm text-headline-sm text-on-surface">
-          Efficiency breakdown
-        </h2>
-
-        {[
-          { label: "Prompt clarity", value: 86 },
-          { label: "Context reuse", value: 72 },
-          { label: "Task planning", value: 90 },
-          { label: "Follow-up efficiency", value: 68 },
-        ].map((item) => (
-          <div key={item.label} className="space-y-space-xs">
-            <div className="flex justify-between">
-              <span className="font-label-md text-label-md text-on-surface">
-                {item.label}
-              </span>
-              <span className="font-label-md text-label-md text-on-surface-variant">
-                {item.value}%
-              </span>
-            </div>
-            <div className="h-2 bg-surface-container-high rounded-full overflow-hidden">
-              <div
-                className="h-full bg-secondary rounded-full"
-                style={{ width: `${item.value}%` }}
-              ></div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className={`${card} flex gap-space-md items-start`}>
-        <Icon name="lightbulb" size={28} className="text-secondary" />
-        <div>
-          <h3 className="font-title-md text-title-md text-on-surface">
-            Your takeaway
-          </h3>
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            Try combining related questions into one prompt and reuse useful
-            context to improve efficiency.
-          </p>
-        </div>
-      </div>
+      <div className={card + " space-y-space-lg"}><h2 className="font-headline-sm text-headline-sm text-on-surface">Request trends</h2><WeeklyChart usage={usage} /></div>
+      <div className={card + " flex gap-space-md items-start"}><Icon name="lightbulb" size={28} className="text-secondary" /><div><h3 className="font-title-md text-title-md text-on-surface">Interpretation</h3><p className="font-body-md text-body-md text-on-surface-variant">Token values are rough estimates from prompt character counts, not Gemini usage metadata. Request tracking begins when you successfully use ComputeLess and is limited to this app's stored state.</p></div></div>
     </div>
   );
 }
@@ -1505,16 +1260,16 @@ function WalletPage() {
 
 /* ---------------- PAGE SWITCHER ---------------- */
 
-function PageContent({ active, setActive, completed, setCompleted }) {
+function PageContent({ active, setActive, completed, setCompleted, usage, onSuccessfulRequest }) {
   switch (active) {
     case "dashboard":
-      return <Dashboard setActive={setActive} completed={completed} />;
+      return <Dashboard setActive={setActive} completed={completed} usage={usage} />;
 
     case "ai-agent":
-      return <AIAgentPage />;
+      return <AIAgentPage onSuccessfulRequest={onSuccessfulRequest} />;
 
     case "insights":
-      return <InsightsPage completed={completed} />;
+      return <InsightsPage completed={completed} usage={usage} />;
 
     case "challenges":
       return <ChallengesPage completed={completed} setCompleted={setCompleted} />;
@@ -1526,7 +1281,7 @@ function PageContent({ active, setActive, completed, setCompleted }) {
       return <WalletPage />;
 
     default:
-      return <Dashboard setActive={setActive} />;
+      return <Dashboard setActive={setActive} completed={completed} usage={usage} />;
   }
 }
 
@@ -1535,6 +1290,8 @@ function PageContent({ active, setActive, completed, setCompleted }) {
 export default function App() {
   const [active, setActive] = useState("dashboard");
   const [completed, setCompleted] = usePersistentState("computeless_challenges", [true, true, true, true, false, false, false]);
+  const [usage, setUsage] = usePersistentState("computeless_ai_usage", []);
+  const onSuccessfulRequest = (record) => setUsage((prev) => [...prev, { ...record, id: crypto.randomUUID() }]);
 
   return (
     <>
@@ -1545,7 +1302,7 @@ export default function App() {
 
         <main className="relative pt-16 pb-20 lg:pb-space-xl bg-surface min-h-screen">
           <div className="w-full px-margin py-space-lg">
-            <PageContent active={active} setActive={setActive} completed={completed} setCompleted={setCompleted} />
+            <PageContent active={active} setActive={setActive} completed={completed} setCompleted={setCompleted} usage={usage} onSuccessfulRequest={onSuccessfulRequest} />
           </div>
         </main>
       </div>
