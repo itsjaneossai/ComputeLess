@@ -5,6 +5,8 @@ import SolanaWalletCard from "./components/SolanaWalletCard.jsx";
 import { WalletButton } from "@pollar/react";
 import { loadCloudState, saveCloudState } from "./lib/stateSync";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
 function usePersistentState(key, initialValue) {
   const [state, setState] = useState(() => {
     try {
@@ -143,7 +145,7 @@ function Sidebar({ active, setActive }) {
             className={
               "flex items-center gap-space-sm px-space-md py-space-sm transition-colors " +
               (active === n.path
-                ? "bg-primary-container text-on-primary-container font-bold rounded-lg"
+                ? "bg-secondary text-white font-bold rounded-lg"
                 : "rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")
             }
           >
@@ -665,14 +667,14 @@ function AIAgentPage() {
     const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     try {
-      const response = await fetch("http://localhost:3001/api/chat", {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           message: trimmed,
-          history,
+          history: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", text: m.text })),
         }),
         signal: controller.signal,
       });
@@ -822,7 +824,7 @@ function AIAgentPage() {
                 >
                   <div
                     className={`max-w-[85%] rounded-xl p-space-md ${m.role === "user"
-                      ? "bg-primary-container text-on-primary-container"
+                      ? "bg-secondary text-white"
                       : "bg-surface-container-low text-on-surface"
                       }`}
                   >
@@ -879,7 +881,7 @@ function AIAgentPage() {
             <button
               type="submit"
               disabled={!prompt.trim() || loading}
-              className="rounded-xl bg-primary-container text-on-primary-container px-space-lg py-space-md disabled:opacity-40 hover:bg-primary transition-colors"
+              className="rounded-xl bg-secondary text-white px-space-lg py-space-md disabled:opacity-40 hover:opacity-90 transition-colors"
             >
               <Icon name="send" />
             </button>
