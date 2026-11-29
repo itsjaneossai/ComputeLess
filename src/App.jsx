@@ -192,7 +192,6 @@ function TopBar({ setActive }) {
             className="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
           >
             <Icon name="notifications" size={22} />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
           </button>
 
           <button
@@ -267,7 +266,7 @@ function MetricCards({ completed, usage }) {
   );
 }
 
-function WeeklyChart({ usage = [] }) {
+function WeeklyChart({ usage = [], compact = false }) {
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - index));
@@ -276,12 +275,12 @@ function WeeklyChart({ usage = [] }) {
   const counts = days.map((day) => usage.filter((item) => item.date === day.date).length);
   const max = Math.max(1, ...counts);
   return (
-    <div className={`lg:col-span-8 ${card} flex flex-col justify-between gap-space-lg`}>
+    <div className={`${compact ? "w-full min-w-0" : "lg:col-span-8"} ${card} flex flex-col justify-between gap-space-lg`}>
       <div>
         <h2 className="font-headline-sm text-headline-sm text-on-surface">Tracked AI requests</h2>
         <p className="font-body-sm text-body-sm text-on-surface-variant">Requests recorded by ComputeLess. This is not total external AI usage.</p>
       </div>
-      <div className="grid grid-cols-7 gap-space-sm items-end h-52">
+      <div className="grid grid-cols-7 gap-1 sm:gap-space-sm items-end h-52 min-w-0">
         {days.map((day, index) => (
           <div key={day.date} className="flex flex-col items-center justify-end gap-space-sm h-full">
             <div className="w-full h-40 flex items-end justify-center">
@@ -724,7 +723,7 @@ function AIAgentPage({ onSuccessfulRequest }) {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Ask ComputeLess something..."
               disabled={loading}
-              className="flex-1 min-w-0 rounded-xl bg-surface-container-low px-space-md py-space-md text-on-surface outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+              className="flex-1 min-w-0 rounded-xl bg-gray-900 px-space-md py-space-md text-white placeholder:text-gray-300 outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             />
 
             <button
@@ -769,7 +768,7 @@ function InsightsPage({ completed, usage }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
         {metrics.map((m) => <div key={m.label} className={card + " space-y-space-md"}><div className="flex items-center justify-between"><span className="font-label-md text-label-md text-on-surface-variant">{m.label}</span><Icon name={m.icon} className="text-secondary" /></div><h2 className="font-display-lg text-display-lg text-on-surface">{m.value}</h2><p className="font-body-sm text-body-sm text-on-surface-variant">{m.sub}</p></div>)}
       </div>
-      <div className={card + " space-y-space-lg"}><h2 className="font-headline-sm text-headline-sm text-on-surface">Request trends</h2><WeeklyChart usage={usage} /></div>
+      <div className="w-full min-w-0"><WeeklyChart usage={usage} compact /></div>
       <div className={card + " flex gap-space-md items-start"}><Icon name="lightbulb" size={28} className="text-secondary" /><div><h3 className="font-title-md text-title-md text-on-surface">Interpretation</h3><p className="font-body-md text-body-md text-on-surface-variant">Token values are rough estimates from prompt character counts, not Gemini usage metadata. Request tracking begins when you successfully use ComputeLess and is limited to this app's stored state.</p></div></div>
     </div>
   );
