@@ -1,16 +1,115 @@
-# React + Vite
+# ComputeLess 🌱
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Use AI smarter. Reduce unnecessary compute.**
 
-Currently, two official plugins are available:
+ComputeLess is an AI-powered productivity and efficiency platform designed to encourage more mindful, effective and resource-conscious AI usage.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It combines AI assistance, research capabilities, usage insights and gamified challenges to help users work smarter while exploring more efficient AI workflows.
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **AI Assistant:** Interact with an AI-powered assistant for everyday tasks and productivity.
+- **AI Research:** Leverage research capabilities to help gather information for tasks.
+- **Insights Dashboard:** Explore productivity and efficiency insights.
+- **Efficiency Challenges:** Complete challenges designed to encourage mindful AI usage.
+- **Achievements:** Track progress through achievements.
+- **State Persistence:** Persist supported application state using Supabase.
+- **Solana Integration:** Includes a wallet-related integration.
+- **Pollar Integration:** Includes Pollar-related functionality.
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- Vite
+- Node.js
+- Express
+- Google Gemini
+- Firecrawl
+- Supabase
+- Solana
+- Pollar
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- API credentials for the integrations you intend to use
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/itsjaneossai/ComputeLess.git
+cd ComputeLess
+npm install
+```
+
+### Frontend configuration
+
+Create a `.env` file in the project root and configure the frontend environment variables:
+
+```env
+VITE_API_BASE_URL=http://localhost:3001
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_POLLAR_KEY=your_pollar_key
+```
+
+### Backend configuration
+
+Navigate to the server directory:
+
+```bash
+cd server
+npm install
+```
+
+Configure the backend environment variables required by the server, including the Gemini and Firecrawl API keys.
+
+Never commit secret API keys or private credentials.
+
+### Running the application
+
+Start the backend from the server directory using the startup command defined in its `package.json`.
+
+Start the frontend from the project root:
+
+```bash
+npm run dev
+```
+
+The frontend and backend must be running and properly configured for AI functionality.
+
+## 🌍 Deployment
+
+- Frontend: Vercel
+- Backend: Render
+- Database and persistence: Supabase
+
+Deployment requires the appropriate environment variables and service configuration.
+
+## ♻️ Sustainability
+
+ComputeLess explores more efficient AI workflows and encourages users to avoid unnecessary repetitive requests.
+
+Any energy, carbon or compute impact metrics presented by the application should be interpreted according to their underlying measurement methodology. Modelled or estimated impact is not the same as directly measured energy consumption.
+
+## 🔐 Security
+
+- Never commit `.env` files.
+- Keep backend API secrets on the server.
+- Use environment variables for sensitive credentials.
+- Review integration permissions before deployment.
+
+## 📄 License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
+
+## 💡 Project Goal
+
+ComputeLess aims to make AI productivity more intentional, efficient and sustainability-conscious.
+
+Built for a hackathon.
