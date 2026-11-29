@@ -1023,12 +1023,7 @@ function InsightsPage({ completed }) {
 /* ---------------- CHALLENGES PAGE ---------------- */
 
 function ChallengesPage({ completed, setCompleted }) {
-  const [completed, setCompleted] = usePersistentState(
-    "computeless_challenges",
-    [true, true, true, true, false, false, false]
-  );
-
-  const challenges = [
+const challenges = [
     {
       title: "Think Before You Prompt",
       description: "Plan your question before sending it to AI.",
