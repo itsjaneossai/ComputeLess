@@ -434,47 +434,27 @@ function BottomRow({ completed }) {
 }
 
 function Dashboard({ setActive, completed, usage }) {
+  const totalChars = usage.reduce((sum, item) => sum + (item.promptChars || 0), 0);
+  const totalTokens = usage.reduce((sum, item) => sum + (item.estimatedPromptTokens || 0), 0);
+  const recent = [...usage].sort((a,b) => (b.date || "").localeCompare(a.date || "")).slice(-5).reverse();
   return (
-    <>
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
-        <div className="flex flex-col gap-space-xs">
-          <div className="flex items-center gap-space-sm">
-            <span className="w-2 h-2 rounded-full bg-secondary"></span>
-            <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-              Daily Overview
-            </span>
-          </div>
-
-          <h1 className="font-headline-lg text-headline-lg text-on-surface">
-            Good morning, Alex.
-          </h1>
-
-          <p className="font-body-lg text-body-lg text-on-surface-variant">
-            Small changes to how you use AI can make a difference.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-space-sm shrink-0">
-          <button
-            type="button"
-            onClick={() => setActive("ai-agent")}
-            className="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors shadow-sm font-label-lg text-label-lg cursor-pointer"
-          >
-            <Icon name="auto_awesome" />
-            <span>Ask ComputeLess</span>
-          </button>
-        </div>
+    <div className="space-y-space-xl">
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+        <div><span className="font-label-sm uppercase tracking-wider text-on-surface-variant">Overview</span>
+          <h1 className="font-headline-lg text-headline-lg text-on-surface">Your AI activity</h1>
+          <p className="font-body-lg text-body-lg text-on-surface-variant">A quick summary of activity tracked inside ComputeLess.</p></div>
+        <button type="button" onClick={() => setActive("ai-agent")} className="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-lg"><Icon name="auto_awesome"/><span>Ask ComputeLess</span></button>
       </section>
-
-      <MetricCards completed={completed} usage={usage} />
-
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-space-xl">
-        <WeeklyChart usage={usage} />
-        <AgentInsight setActive={setActive} />
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+        {[{label:"Successful requests",value:usage.length,icon:"chat",note:"Tracked in this app"},{label:"Prompt characters",value:totalChars.toLocaleString(),icon:"text_fields",note:"Recorded input text"},{label:"Estimated prompt tokens",value:totalTokens.toLocaleString(),icon:"bolt",note:"Character-based estimate"},{label:"Challenges",value:completed.filter(Boolean).length+" / 7",icon:"flag",note:"Marked complete"}].map(m=><div key={m.label} className={card+" space-y-space-md"}><div className="flex justify-between"><span className="font-label-md text-on-surface-variant">{m.label}</span><Icon name={m.icon} className="text-secondary"/></div><div className="font-display-lg text-on-surface">{m.value}</div><p className="font-body-sm text-on-surface-variant">{m.note}</p></div>)}
       </section>
-
-      <BottomRow completed={completed} />
-    </>
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+        <div className={card+" space-y-space-md"}><h2 className="font-headline-sm text-on-surface">Your progress</h2><p className="text-sm text-on-surface-variant">Challenge checklist progress</p><div className="h-3 rounded-full bg-surface-container-high overflow-hidden"><div className="h-full bg-secondary" style={{width:(completed.filter(Boolean).length/7*100)+"%"}}/></div><div className="flex justify-between text-sm"><span>{completed.filter(Boolean).length} completed</span><span>{7-completed.filter(Boolean).length} remaining</span></div><button onClick={()=>setActive("challenges")} className="text-primary font-medium" type="button">View challenges →</button></div>
+        <div className={card+" space-y-space-md"}><h2 className="font-headline-sm text-on-surface">Quick links</h2><div className="grid grid-cols-2 gap-3">{[{label:"Detailed Insights",page:"insights",icon:"insights"},{label:"AI Agent",page:"ai-agent",icon:"auto_awesome"},{label:"Achievements",page:"achievements",icon:"military_tech"},{label:"Wallet",page:"wallet",icon:"account_balance_wallet"}].map(x=><button key={x.page} onClick={()=>setActive(x.page)} className="flex gap-2 items-center rounded-xl bg-surface-container-low p-4 text-left hover:bg-surface-container-high" type="button"><Icon name={x.icon}/>{x.label}</button>)}</div></div>
+      </section>
+      <section className={card+" space-y-space-md"}><div className="flex items-center justify-between"><h2 className="font-headline-sm text-on-surface">Recent activity</h2><button type="button" onClick={()=>setActive("insights")} className="text-primary text-sm font-medium">View insights →</button></div>{recent.length===0?<p className="text-on-surface-variant">No successful requests tracked yet. Use the AI Agent to begin building your activity summary.</p>:recent.map((item,i)=><div key={item.id||i} className="flex justify-between gap-3 border-b border-outline-variant last:border-0 py-2"><div><p className="font-medium text-on-surface">AI request</p><p className="text-sm text-on-surface-variant">{(item.date||"Date unavailable")} · {item.promptChars||0} characters</p></div><span className="text-sm text-on-surface-variant">~{(item.estimatedPromptTokens||0).toLocaleString()} tokens</span></div>)}</section>
+      <p className="text-xs text-on-surface-variant">Usage shown is only what ComputeLess successfully tracks in this app. Token values are estimates, not provider billing data.</p>
+    </div>
   );
 }
 
@@ -744,34 +724,31 @@ function AIAgentPage({ onSuccessfulRequest }) {
 /* ---------------- INSIGHTS PAGE ---------------- */
 
 function InsightsPage({ completed, usage }) {
-  const [period, setPeriod] = useState("This week");
-  const now = new Date();
-  const cutoff = new Date(now);
-  if (period === "This week") cutoff.setDate(now.getDate() - 6);
-  else if (period === "This month") cutoff.setDate(now.getDate() - 29);
-  else cutoff.setDate(now.getDate() - 364);
-  const selected = usage.filter((item) => new Date(item.date + "T00:00:00") >= cutoff);
-  const chars = selected.reduce((sum, item) => sum + (item.promptChars || 0), 0);
-  const tokens = selected.reduce((sum, item) => sum + (item.estimatedPromptTokens || 0), 0);
-  const metrics = [
-    { icon: "chat", label: "Successful requests", value: selected.length, sub: "Requests recorded by this app" },
-    { icon: "text_fields", label: "Prompt characters", value: chars.toLocaleString(), sub: "Input text recorded" },
-    { icon: "bolt", label: "Estimated prompt tokens", value: tokens.toLocaleString(), sub: "Rough estimate: 4 characters per token" },
-    { icon: "flag", label: "Challenges completed", value: completed.filter(Boolean).length + " / 7", sub: "Current challenge progress" },
-  ];
-  return (
-    <div className="space-y-space-xl">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-space-md">
-        <div><span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Analytics</span><h1 className="font-headline-lg text-headline-lg text-on-surface">Insights</h1><p className="font-body-lg text-body-lg text-on-surface-variant">A view of requests and prompt text tracked by ComputeLess, not all AI usage across your devices.</p></div>
-        <select value={period} onChange={(e) => setPeriod(e.target.value)} className="rounded-lg bg-surface-container-low text-on-surface px-space-md py-space-sm outline-none"><option>This week</option><option>This month</option><option>This year</option></select>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
-        {metrics.map((m) => <div key={m.label} className={card + " space-y-space-md"}><div className="flex items-center justify-between"><span className="font-label-md text-label-md text-on-surface-variant">{m.label}</span><Icon name={m.icon} className="text-secondary" /></div><h2 className="font-display-lg text-display-lg text-on-surface">{m.value}</h2><p className="font-body-sm text-body-sm text-on-surface-variant">{m.sub}</p></div>)}
-      </div>
-      <div className="w-full min-w-0"><WeeklyChart usage={usage} compact /></div>
-      <div className={card + " flex gap-space-md items-start"}><Icon name="lightbulb" size={28} className="text-secondary" /><div><h3 className="font-title-md text-title-md text-on-surface">Interpretation</h3><p className="font-body-md text-body-md text-on-surface-variant">Token values are rough estimates from prompt character counts, not Gemini usage metadata. Request tracking begins when you successfully use ComputeLess and is limited to this app's stored state.</p></div></div>
-    </div>
-  );
+  const [period, setPeriod] = useState("7");
+  const [customStart,setCustomStart] = useState("");
+  const [customEnd,setCustomEnd] = useState("");
+  const today = new Date();
+  const endDate = period==="custom" ? (customEnd ? new Date(customEnd+"T23:59:59") : today) : today;
+  const startDate = period==="custom" ? (customStart ? new Date(customStart+"T00:00:00") : new Date(today.getTime()-6*86400000)) : new Date(today.getTime()-(Number(period)-1)*86400000);
+  const selected=usage.filter(x=>{const d=new Date((x.date||"")+"T00:00:00");return x.date && d>=startDate && d<=endDate;});
+  const previousEnd=new Date(startDate.getTime()-1);
+  const previousStart=new Date(previousEnd.getTime()-(Math.max(1,Math.ceil((endDate-startDate)/86400000))-1)*86400000);
+  const previous=usage.filter(x=>{const d=new Date((x.date||"")+"T00:00:00");return x.date&&d>=previousStart&&d<=previousEnd;});
+  const sum=(arr,key)=>arr.reduce((s,x)=>s+(x[key]||0),0);
+  const requestDelta=selected.length-previous.length;
+  const chars=sum(selected,"promptChars"),tokens=sum(selected,"estimatedPromptTokens");
+  const days=[]; for(let d=new Date(startDate);d<=endDate&&days.length<366;d.setDate(d.getDate()+1)){days.push(new Date(d));}
+  const dataDays=days.map(d=>({date:d.toISOString().slice(0,10),label:d.toLocaleDateString(undefined,{month:"short",day:"numeric"}),count:selected.filter(x=>x.date===d.toISOString().slice(0,10)).length}));
+  const max=Math.max(1,...dataDays.map(x=>x.count));
+  const validRange=period!=="custom"||(customStart&&customEnd&&new Date(customStart)<=new Date(customEnd));
+  return <div className="space-y-space-xl">
+    <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-space-md"><div><span className="font-label-sm uppercase tracking-wider text-on-surface-variant">Detailed analytics</span><h1 className="font-headline-lg text-on-surface">Insights</h1><p className="text-on-surface-variant">Explore tracked requests and compare activity across time periods.</p></div><div className="flex flex-wrap gap-2"><select aria-label="Analytics period" value={period} onChange={e=>setPeriod(e.target.value)} className="rounded-lg bg-surface-container-low text-on-surface px-space-md py-space-sm"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option><option value="custom">Custom range</option></select>{period==="custom"&&<div className="flex flex-wrap gap-2"><input aria-label="Start date" type="date" value={customStart} onChange={e=>setCustomStart(e.target.value)} className="rounded-lg bg-surface-container-low px-3 py-2 text-on-surface"/><input aria-label="End date" type="date" value={customEnd} onChange={e=>setCustomEnd(e.target.value)} className="rounded-lg bg-surface-container-low px-3 py-2 text-on-surface"/></div>}</div></header>
+    {!validRange&&<p className="text-red-500">Choose a valid date range (start date must be before end date).</p>}
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">{[{label:"Successful requests",value:selected.length,note:"Requests tracked in range"},{label:"Prompt characters",value:chars.toLocaleString(),note:"Recorded input text"},{label:"Estimated prompt tokens",value:tokens.toLocaleString(),note:"~4 characters per token"},{label:"Vs previous period",value:(requestDelta>0?"+":"")+requestDelta,note:previous.length+" request(s) previously"}].map(m=><div key={m.label} className={card+" space-y-space-sm"}><span className="text-sm text-on-surface-variant">{m.label}</span><h2 className="font-display-lg text-on-surface">{m.value}</h2><p className="text-sm text-on-surface-variant">{m.note}</p></div>)}</div>
+    <section className={card+" space-y-space-md"}><h2 className="font-headline-sm text-on-surface">Tracked request trend</h2><p className="text-sm text-on-surface-variant">Daily activity in the selected range. Empty days are shown as zero.</p>{selected.length===0?<div className="rounded-xl bg-surface-container-low p-6 text-on-surface-variant">No tracked requests in this period.</div>:<div className="w-full overflow-x-auto"><div className="flex items-end gap-1 min-w-[600px] h-64 border-b border-outline-variant px-1">{dataDays.map(d=><div key={d.date} title={d.label+": "+d.count+" request(s)"} className="flex-1 min-w-[3px] h-full flex items-end"><div className="w-full rounded-t bg-primary-container" style={{height:d.count?Math.max(4,d.count/max*100)+"%":"2px"}}/></div>)}</div><div className="flex justify-between text-xs text-on-surface-variant mt-2"><span>{dataDays[0]?.label}</span><span>{dataDays[Math.floor(dataDays.length/2)]?.label}</span><span>{dataDays.at(-1)?.label}</span></div></div>}</section>
+    <section className={card+" space-y-space-md"}><h2 className="font-headline-sm text-on-surface">Daily breakdown</h2>{dataDays.length===0?<p className="text-on-surface-variant">No dates available.</p>:<div className="max-h-80 overflow-y-auto space-y-2">{dataDays.slice().reverse().map(d=><div key={d.date} className="flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2"><span>{d.date}</span><span className="font-medium">{d.count} request{d.count===1?"":"s"}</span></div>)}</div>}</section>
+    <section className={card+" flex gap-space-md items-start"}><Icon name="info" size={26} className="text-secondary"/><div><h3 className="font-title-md text-on-surface">About these metrics</h3><p className="text-sm text-on-surface-variant">Tracking includes only successful requests recorded by ComputeLess. Prompt tokens are estimates derived from character counts, not exact provider usage. Comparison is against the preceding period of similar length. Challenge progress is cumulative and isn't filtered by date.</p></div></section>
+  </div>;
 }
 
 /* ---------------- CHALLENGES PAGE ---------------- */
