@@ -4,6 +4,7 @@ let authPromise = null;
 let saveQueue = Promise.resolve();
 
 async function getUserId() {
+  if (!supabase) return null;
   if (!authPromise) {
     authPromise = (async () => {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -29,6 +30,7 @@ async function getUserId() {
 }
 
 export async function loadCloudState(key) {
+  if (!supabase) return null;
   const userId = await getUserId();
 
   const { data, error } = await supabase
@@ -43,6 +45,7 @@ export async function loadCloudState(key) {
 }
 
 export function saveCloudState(key, value) {
+  if (!supabase) return Promise.resolve();
   const saveTask = async () => {
     const userId = await getUserId();
 
