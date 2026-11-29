@@ -243,7 +243,7 @@ function MobileNav({ active, setActive }) {
 
 /* ---------------- DASHBOARD ---------------- */
 
-function MetricCards() {
+function MetricCards({ completed }) {
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-space-xl">
       <div className={`${card} flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow`}>
@@ -329,7 +329,7 @@ function MetricCards() {
         </div>
 
         <div className="flex items-baseline gap-space-sm">
-          <span className="font-display-lg text-display-lg text-on-surface">4</span>
+          <span className="font-display-lg text-display-lg text-on-surface">{completed.filter(Boolean).length}</span>
           <span className="font-title-md text-title-md text-on-surface-variant">
             of 7
           </span>
@@ -339,11 +339,11 @@ function MetricCards() {
           <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
             <div
               className="h-full bg-secondary rounded-full transition-all duration-500"
-              style={{ width: "57%" }}
+              style={{ width: `${(completed.filter(Boolean).length / 7) * 100}%` }}
             ></div>
           </div>
           <span className="font-label-sm text-label-sm text-on-surface-variant">
-            3 remaining this week
+            {7 - completed.filter(Boolean).length} remaining this week
           </span>
         </div>
       </div>
@@ -493,7 +493,7 @@ function AgentInsight({ setActive }) {
   );
 }
 
-function BottomRow() {
+function BottomRow({ completed }) {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
       <div className={`${card} flex flex-col justify-between gap-space-lg`}>
@@ -517,12 +517,12 @@ function BottomRow() {
               Compute Impact Meter
             </span>
             <span className="font-label-md text-label-md text-on-surface">
-              57% complete
+              {Math.round((completed.filter(Boolean).length / 7) * 100)}% complete
             </span>
           </div>
 
           <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden flex">
-            <div className="h-full bg-secondary transition-all duration-500" style={{ width: "42%" }}></div>
+            <div className="h-full bg-secondary transition-all duration-500" style={{ width: `${(completed.filter(Boolean).length / 7) * 100}%` }}></div>
             <div className="h-full bg-tertiary-fixed-dim transition-all duration-500" style={{ width: "15%" }}></div>
           </div>
         </div>
@@ -532,14 +532,14 @@ function BottomRow() {
             <span className="font-body-sm text-body-sm text-on-surface-variant">
               Completed actions
             </span>
-            <span className="font-title-md text-title-md text-on-surface">4</span>
+            <span className="font-title-md text-title-md text-on-surface">{completed.filter(Boolean).length}</span>
           </div>
 
           <div className="bg-surface-container-low rounded-lg p-space-md flex items-center justify-between">
             <span className="font-body-sm text-body-sm text-on-surface-variant">
               Remaining actions
             </span>
-            <span className="font-title-md text-title-md text-on-surface">3</span>
+            <span className="font-title-md text-title-md text-on-surface">{7 - completed.filter(Boolean).length}</span>
           </div>
         </div>
       </div>
@@ -619,14 +619,14 @@ function Dashboard({ setActive, completed }) {
         </div>
       </section>
 
-      <MetricCards />
+      <MetricCards completed={completed} />
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-space-xl">
         <WeeklyChart />
         <AgentInsight setActive={setActive} />
       </section>
 
-      <BottomRow />
+      <BottomRow completed={completed} />
     </>
   );
 }
@@ -1189,49 +1189,49 @@ function AchievementsPage({ completed }) {
       icon: "rocket_launch",
       title: "First Steps",
       description: "Start your AI efficiency journey.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 1,
     },
     {
       icon: "psychology",
       title: "Thoughtful Prompter",
       description: "Use thoughtful prompting techniques.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 2,
     },
     {
       icon: "eco",
       title: "Eco Minded",
       description: "Make progress toward more efficient AI usage.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 3,
     },
     {
       icon: "flag",
       title: "Challenge Champion",
       description: "Complete four challenges.",
-      earned: true,
+      earned: completed.filter(Boolean).length >= 4,
     },
     {
       icon: "repeat",
       title: "Context Keeper",
       description: "Reuse context across multiple tasks.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 5,
     },
     {
       icon: "military_tech",
       title: "Efficiency Master",
       description: "Reach an efficiency score of 95.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 7,
     },
     {
       icon: "workspace_premium",
       title: "Consistency",
       description: "Stay consistent with your weekly goals.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 6,
     },
     {
       icon: "stars",
       title: "AI Explorer",
       description: "Explore a variety of AI workflows.",
-      earned: false,
+      earned: completed.filter(Boolean).length >= 7,
     },
   ];
 
