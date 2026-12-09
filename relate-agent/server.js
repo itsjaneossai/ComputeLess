@@ -78,9 +78,10 @@ const seeded = seedIfEmpty();
 
 function getSummary() {
   const overall = conn.query(`
-    MATCH (i:Interaction)-[:HAS_OUTCOME]->(o:Outcome)
+    MATCH (i:Interaction)-[:FOR_TASK]->(t:TaskType),
+          (i)-[:HAS_OUTCOME]->(o:Outcome)
     RETURN count(i) AS interactions,
-           count(DISTINCT i.taskType) AS taskCount,
+           count(DISTINCT t.name) AS taskCount,
            avg(o.quality) AS avgQuality,
            sum(i.estimatedTokens) AS estimatedTokens
   `).single();
