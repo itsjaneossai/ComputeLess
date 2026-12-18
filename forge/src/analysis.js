@@ -5,7 +5,7 @@ const STOP_WORDS = new Set(["the", "and", "for", "with", "from", "into", "this",
 export function plainText(value) {
   if (!value) return "";
   if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.map(plainText).join(" ");
+  if (Array.isArray(value)) return value.map(plainText).join(" ").replace(/\\s+/g, " ").trim();
   if (typeof value === "object") {
     if (value.text) return value.text;
     return plainText(value.content || []);
