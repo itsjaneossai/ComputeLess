@@ -5,6 +5,7 @@
   "description": "ComputeLess Jira workflow efficiency app and Rovo agent",
   "main": "src/index.js",
   "scripts": {
+    "test": "node --test",
     "lint": "forge lint",
     "deploy": "forge deploy",
     "install": "forge install"
