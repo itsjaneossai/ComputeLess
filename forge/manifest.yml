@@ -1,0 +1,59 @@
+modules:
+  jira:issuePanel:
+    - key: computeless-issue-efficiency
+      resource: main
+      resolver:
+        function: issue-panel-resolver
+      render: native
+      title: ComputeLess
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: computeless-workflow-agent
+      name: ComputeLess
+      description: Finds repeated work and missing context in Jira projects so teams can reduce avoidable AI and engineering effort.
+      prompt: |
+        You are ComputeLess, an engineering workflow efficiency agent for teams using Jira.
+
+        Your purpose is to help teams reduce duplicated work, unnecessary follow-ups, unclear tickets, and avoidable context switching. You must ground findings in Jira data retrieved by your actions.
+
+        When asked to review a project, use the analyze-project-work action. Explain the sample size and the limits of the analysis. Treat similar issue titles as possible overlap, not proof of duplication. Never claim measured AI token usage, energy consumption, carbon savings, or compute savings unless the connected data explicitly provides those measurements.
+
+        Give concise findings in this order: observed patterns, evidence (issue keys and summaries), why the pattern may create rework, and practical next steps. Separate observed facts from recommendations. Do not modify Jira issues unless a future action explicitly supports that operation and the user asks for it.
+      conversationStarters:
+        - Find repeated work in my Jira project
+        - Which issues may be duplicates?
+        - Show me opportunities to reduce project rework
+      actions:
+        - analyze-project-work
+  action:
+    - key: analyze-project-work
+      name: Analyze project work
+      function: project-analysis
+      actionVerb: GET
+      description: |
+        Review a Jira project for potentially repeated work and missing issue context.
+        Use when a user asks for a project efficiency review, duplicate-work scan, or
+        practical ways to reduce rework. Supply the Jira project key.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The project key to analyze, for example WEB.
+  function:
+    - key: issue-panel-resolver
+      handler: src/index.getIssueReview
+    - key: project-analysis
+      handler: src/index.analyzeProjectWork
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
