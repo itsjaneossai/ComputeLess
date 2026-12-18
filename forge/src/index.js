@@ -21,6 +21,34 @@ resolver.define("getIssueReview", async ({ context }) => {
   return assessIssue(await response.json());
 });
 
+export async function listAccessibleProjects(payload = {}) {
+  const requestedLimit = Number(payload?.maxResults);
+  const maxResults = Number.isFinite(requestedLimit) && requestedLimit > 0
+    ? Math.min(Math.floor(requestedLimit), 50)
+    : 50;
+  const response = await api.asUser().requestJira(
+    route`/rest/api/3/project/search?maxResults=${maxResults}`
+  );
+
+  if (!response.ok) {
+    return { error: `Jira could not list accessible projects (HTTP ${response.status}). Check project access and app permissions.` };
+  }
+
+  const data = await response.json();
+  const projects = (data.values || []).map((project) => ({
+    key: project.key,
+    name: project.name,
+    projectType: project.projectTypeKey || "Unknown"
+  }));
+
+  return {
+    totalReturned: projects.length,
+    hasMore: Boolean(data.isLast === false),
+    projects,
+    instruction: "Ask the user which project key they want reviewed. Do not guess."
+  };
+}
+
 export async function analyzeProjectWork(payload, context) {
   const projectKey = String(payload?.projectKey || context?.jira?.projectKey || "").trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9_]{1,19}$/.test(projectKey)) {
