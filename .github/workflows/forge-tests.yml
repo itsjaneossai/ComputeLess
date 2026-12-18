@@ -1,0 +1,27 @@
+name: ComputeLess Forge tests
+
+on:
+  push:
+    paths:
+      - "forge/**"
+      - ".github/workflows/forge-tests.yml"
+  pull_request:
+    paths:
+      - "forge/**"
+      - ".github/workflows/forge-tests.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run analysis tests
+        run: node --test
