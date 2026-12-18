@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import ForgeReconciler, {
-  Badge,
-  Box,
   Heading,
   Inline,
   Lozenge,
@@ -10,7 +8,7 @@ import ForgeReconciler, {
   Stack,
   Text
 } from "@forge/react";
-import { invoke, view } from "@forge/bridge";
+import { invoke } from "@forge/bridge";
 
 function IssueReview() {
   const [review, setReview] = useState(null);
@@ -40,39 +38,42 @@ function IssueReview() {
   if (error) return <SectionMessage appearance="warning"><Text>{error}</Text></SectionMessage>;
 
   const quality = review.total ? Math.round((review.passed / review.total) * 100) : 0;
+  const appearance = quality >= 75 ? "success" : quality >= 50 ? "warning" : "danger";
 
   return (
     <Stack space="space.200">
-      <Box>
-        <Inline alignBlock="center" space="space.100">
-          <Heading size="medium">Issue context review</Heading>
-          <Badge appearance={quality >= 75 ? "success" : quality >= 50 ? "warning" : "danger"}>
-            {quality}% checks passed
-          </Badge>
+      <Stack space="space.050">
+        <Inline space="space.100" alignBlock="center">
+          <Heading as="h2">Issue context review</Heading>
+          <Lozenge appearance={appearance}>{quality}% checks passed</Lozenge>
         </Inline>
         <Text>{review.key}: {review.summary}</Text>
-        <Text size="small" color="color.text.subtle">
-          Rule-based checks of the current Jira issue. This is not an AI usage or energy measurement.
+        <Text color="color.text.subtle">
+          Rule-based checks of this Jira issue, not an AI usage or energy measurement.
         </Text>
-      </Box>
+      </Stack>
       <Stack space="space.100">
         {review.checks.map((check) => (
-          <Box key={check.key} padding="space.100" background="color.background.neutral" borderRadius="medium">
-            <Inline alignBlock="center" space="space.100">
+          <Stack key={check.key} space="space.050">
+            <Inline space="space.100" alignBlock="center">
               <Lozenge appearance={check.passed ? "success" : "removed"}>
                 {check.passed ? "Present" : "Needs attention"}
               </Lozenge>
-              <Text weight="semibold">{check.label}</Text>
+              <Text>{check.label}</Text>
             </Inline>
-            <Text size="small">{check.detail}</Text>
-          </Box>
+            <Text color="color.text.subtle">{check.detail}</Text>
+          </Stack>
         ))}
       </Stack>
-      <SectionMessage appearance="info">
+      <SectionMessage appearance="information">
         <Text>Clearer tickets can reduce clarification loops and repeated work. Use the ComputeLess Rovo agent to scan a whole project for possible overlap.</Text>
       </SectionMessage>
     </Stack>
   );
 }
 
-ForgeReconciler.render(<IssueReview />);
+ForgeReconciler.render(
+  <React.StrictMode>
+    <IssueReview />
+  </React.StrictMode>
+);
