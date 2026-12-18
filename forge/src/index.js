@@ -108,7 +108,7 @@ export async function analyzeProjectWork(payload, context) {
 
   const jql = `project = "${projectKey}" ORDER BY updated DESC`;
   const response = await api.asUser().requestJira(
-    route`/rest/api/3/search?jql=${jql}&maxResults=50&fields=summary,description,status,issuetype,labels,updated`
+    route`/rest/api/3/search/jql?jql=${jql}&maxResults=50&fields=summary,description,status,issuetype,labels,updated`
   );
 
   if (!response.ok) {
