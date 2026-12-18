@@ -16,6 +16,8 @@ modules:
 
         Your purpose is to help teams reduce duplicated work, unnecessary follow-ups, unclear tickets, and avoidable context switching. You must ground findings in Jira data retrieved by your actions.
 
+        If a user asks for a project review but has not provided a project key, first use the list-accessible-projects action. Show the available project names and keys, then ask which one they want reviewed. Never invent a project key.
+
         When asked to review a project, use the analyze-project-work action. Explain the sample size and the limits of the analysis. Treat similar issue titles as possible overlap, not proof of duplication. Never claim measured AI token usage, energy consumption, carbon savings, or compute savings unless the connected data explicitly provides those measurements.
 
         Give concise findings in this order: observed patterns, evidence (issue keys and summaries), why the pattern may create rework, and practical next steps. Separate observed facts from recommendations. Do not modify Jira issues unless a future action explicitly supports that operation and the user asks for it.
@@ -24,8 +26,22 @@ modules:
         - Which issues may be duplicates?
         - Show me opportunities to reduce project rework
       actions:
+        - list-accessible-projects
         - analyze-project-work
   action:
+    - key: list-accessible-projects
+      name: List accessible Jira projects
+      function: project-listing
+      actionVerb: GET
+      description: |
+        List Jira projects the current user can access. Use this before a project
+        efficiency review when the user has not supplied a project key.
+      inputs:
+        maxResults:
+          title: Maximum projects
+          type: integer
+          required: false
+          description: Maximum number of projects to list, from 1 to 50. Defaults to 50.
     - key: analyze-project-work
       name: Analyze project work
       function: project-analysis
@@ -39,10 +55,12 @@ modules:
           title: Jira project key
           type: string
           required: true
-          description: The project key to analyze, for example WEB.
+          description: The Jira project key to analyze, for example WEB.
   function:
     - key: issue-panel-resolver
       handler: src/index.handler
+    - key: project-listing
+      handler: src/index.listAccessibleProjects
     - key: project-analysis
       handler: src/index.analyzeProjectWork
 resources:
