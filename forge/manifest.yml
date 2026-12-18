@@ -42,7 +42,7 @@ modules:
           description: The project key to analyze, for example WEB.
   function:
     - key: issue-panel-resolver
-      handler: src/index.getIssueReview
+      handler: src/index.handler
     - key: project-analysis
       handler: src/index.analyzeProjectWork
 resources:
