@@ -143,7 +143,7 @@ export async function analyzeProjectWork(payload, context) {
   return {
     projectKey,
     sampleSize: issues.length,
-    totalMatchingIssues: data.total ?? issues.length,
+    hasMore: Boolean(data.nextPageToken),
     scope: "Up to 50 most recently updated issues. Similarity is based on title-word overlap only.",
     potentialOverlap: pairs.slice(0, 10),
     issuesWithContextGaps: incomplete.slice(0, 10).map((issue) => ({
