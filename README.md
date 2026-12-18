@@ -114,3 +114,10 @@ This project is licensed under the MIT License. See `LICENSE` for details.
 ComputeLess aims to make AI productivity more intentional, efficient and sustainability-conscious.
 
 Built for a hackathon.
+
+
+## 🧩 Codegeist 2026 Forge app
+
+The Forge implementation lives in [`forge/`](forge/README.md). It is a separate Jira Cloud app with an issue-context review panel and a Rovo agent for identifying possible repeated work from Jira issue data.
+
+See [Forge setup and testing instructions](forge/README.md). The original Vite application remains available and is not required to run the Forge app.
