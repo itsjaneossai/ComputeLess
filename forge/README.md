@@ -17,6 +17,16 @@ The checks are deterministic heuristics. Similar titles are not proof of duplica
 - Atlassian account with access to a Jira Cloud site
 - Atlassian developer account and Forge CLI
 
+## Tests
+
+Run the pure analysis helper tests without a Jira site or Forge login:
+
+```bash
+node --test
+```
+
+The repository also runs these tests in GitHub Actions when Forge files change.
+
 ## Setup
 
 From this directory:
