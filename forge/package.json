@@ -8,7 +8,7 @@
     "test": "node --test",
     "lint": "forge lint",
     "deploy": "forge deploy",
-    "install": "forge install"
+    "install:forge": "forge install"
   },
   "dependencies": {
     "@forge/api": "^6.0.0",
@@ -17,6 +17,6 @@
     "@forge/resolver": "^1.6.0"
   },
   "devDependencies": {
-    "@forge/cli": "^12.0.0"
+    "@forge/cli": "^16.2.0"
   }
 }
