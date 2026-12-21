@@ -1,11 +1,12 @@
 const GENERIC_TITLES = /^(update|fix|task|issue|work|test)$/i;
 const ACCEPTANCE_PATTERN = /acceptance criteria|definition of done|given .+ when .+ then|success criteria/i;
 const STOP_WORDS = new Set(["the", "and", "for", "with", "from", "into", "this", "that"]);
+const COMPLETED_STATUS_PATTERN = /^(closed|resolved|done|complete(?:d)?|cancelled|canceled|rejected|won't do|wont do)$/i;
 
 export function plainText(value) {
   if (!value) return "";
   if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.map(plainText).join(" ").replace(/\s+/g, " ").trim();
+  if (Array.isArray(value)) return value.map(plainText).join(" ").replace(/\\s+/g, " ").trim();
   if (typeof value === "object") {
     if (value.text) return value.text;
     return plainText(value.content || []);
@@ -13,11 +14,26 @@ export function plainText(value) {
   return "";
 }
 
+export function getWorkflowState(status) {
+  const name = typeof status === "string" ? status : status?.name || "";
+  const categoryKey = typeof status === "object" ? status?.statusCategory?.key : "";
+  if (categoryKey === "done" || COMPLETED_STATUS_PATTERN.test(name.trim())) {
+    return "completed";
+  }
+  if (categoryKey === "new" || categoryKey === "indeterminate") {
+    return "active";
+  }
+  return "unknown";
+}
+
 export function assessIssue(issue) {
   const fields = issue.fields || {};
   const summary = fields.summary || "";
   const description = plainText(fields.description);
   const labels = fields.labels || [];
+  const status = fields.status?.name || "Unknown";
+  const statusCategory = fields.status?.statusCategory?.key || "unknown";
+  const workflowState = getWorkflowState(fields.status);
   const hasAcceptanceCriteria = ACCEPTANCE_PATTERN.test(description);
   const checks = [
     {
@@ -58,7 +74,10 @@ export function assessIssue(issue) {
     key: issue.key,
     summary,
     issueType: fields.issuetype?.name || "Unknown",
-    status: fields.status?.name || "Unknown",
+    status,
+    statusCategory,
+    workflowState,
+    actionableNow: workflowState === "active",
     updated: fields.updated || null,
     checks,
     passed: checks.filter((check) => check.passed).length,
@@ -69,8 +88,8 @@ export function assessIssue(issue) {
 export function normalizeTitle(title) {
   return (title || "")
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
+    .replace(/[^a-z0-9\\s]/g, " ")
+    .split(/\\s+/)
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 
@@ -88,12 +107,12 @@ export function findPotentialOverlap(issues, threshold = 0.55) {
     for (let j = i + 1; j < issues.length; j += 1) {
       const score = titleSimilarity(issues[i].fields?.summary, issues[j].fields?.summary);
       if (score >= threshold) {
+        const left = assessIssue(issues[i]);
+        const right = assessIssue(issues[j]);
         pairs.push({
           similarity: Math.round(score * 100),
-          issues: [
-            { key: issues[i].key, summary: issues[i].fields?.summary || "" },
-            { key: issues[j].key, summary: issues[j].fields?.summary || "" }
-          ]
+          issues: [left, right],
+          bothActionable: left.actionableNow && right.actionableNow
         });
       }
     }
