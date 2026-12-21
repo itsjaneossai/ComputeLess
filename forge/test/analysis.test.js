@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessIssue, findPotentialOverlap, plainText, titleSimilarity } from "../src/analysis.js";
+import { assessIssue, findPotentialOverlap, getWorkflowState, plainText, titleSimilarity } from "../src/analysis.js";
 
 test("plainText extracts nested Jira rich-text content", () => {
   const adf = { content: [{ content: [{ text: "Expected result" }] }, { text: " and constraints" }] };
@@ -31,6 +31,26 @@ test("issue review recognizes written acceptance criteria", () => {
 
 test("title similarity ignores common filler words and punctuation", () => {
   assert.equal(titleSimilarity("Build the account recovery flow", "Build account recovery flow!"), 1);
+});
+
+test("overlap results preserve each issue's status and actionability", () => {
+  const issues = [
+    { key: "WEB-1", fields: { summary: "Improve account recovery email flow", status: { name: "Done", statusCategory: { key: "done" } } } },
+    { key: "WEB-2", fields: { summary: "Improve account recovery email flow", status: { name: "In Progress", statusCategory: { key: "indeterminate" } } } }
+  ];
+  const pairs = findPotentialOverlap(issues);
+  assert.equal(pairs.length, 1);
+  assert.equal(pairs[0].issues[0].status, "Done");
+  assert.equal(pairs[0].issues[0].workflowState, "completed");
+  assert.equal(pairs[0].issues[0].actionableNow, false);
+  assert.equal(pairs[0].issues[1].workflowState, "active");
+  assert.equal(pairs[0].bothActionable, false);
+});
+
+test("workflow state uses Jira status category and safe name fallbacks", () => {
+  assert.equal(getWorkflowState({ name: "Resolved", statusCategory: { key: "done" } }), "completed");
+  assert.equal(getWorkflowState({ name: "In Progress", statusCategory: { key: "indeterminate" } }), "active");
+  assert.equal(getWorkflowState({ name: "Custom workflow state" }), "unknown");
 });
 
 test("overlap results are candidate pairs, capped at ten", () => {
