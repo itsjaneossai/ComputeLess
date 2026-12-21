@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessIssue, findPotentialOverlap, getWorkflowState, plainText, titleSimilarity } from "../src/analysis.js";
+import { assessIssue, explainWorkflowState, findPotentialOverlap, getWorkflowState, plainText, titleSimilarity } from "../src/analysis.js";
 
 test("plainText extracts nested Jira rich-text content", () => {
   const adf = { content: [{ content: [{ text: "Expected result" }] }, { text: " and constraints" }] };
@@ -61,4 +61,22 @@ test("overlap results are candidate pairs, capped at ten", () => {
   const pairs = findPotentialOverlap(issues);
   assert.equal(pairs.length, 10);
   assert.equal(pairs[0].similarity, 100);
+});
+
+test("workflow explanation distinguishes category evidence from status-name fallback", () => {
+  assert.match(explainWorkflowState({ name: "In Progress" }, "unknown"), /did not provide a recognised statusCategory/);
+  assert.match(explainWorkflowState({ name: "Resolved" }, "completed"), /status name/);
+  assert.match(explainWorkflowState({ name: "In Progress", statusCategory: { key: "indeterminate" } }, "active"), /statusCategory is indeterminate/);
+});
+
+test("overlap classification never treats an unknown issue as a current opportunity", () => {
+  const issues = [
+    { key: "WEB-1", fields: { summary: "Improve account recovery email flow", status: { name: "Awaiting information" } } },
+    { key: "WEB-2", fields: { summary: "Improve account recovery email flow", status: { name: "In Progress", statusCategory: { key: "indeterminate" } } } }
+  ];
+  const [pair] = findPotentialOverlap(issues);
+  assert.equal(pair.bothActionable, false);
+  assert.equal(pair.classification, "needs-verification");
+  assert.equal(pair.issues[0].workflowState, "unknown");
+  assert.equal(pair.issues[1].workflowState, "active");
 });
