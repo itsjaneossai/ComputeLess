@@ -26,6 +26,19 @@ export function getWorkflowState(status) {
   return "unknown";
 }
 
+export function explainWorkflowState(status, workflowState) {
+  const categoryKey = typeof status === "object" ? status?.statusCategory?.key : "";
+  if (categoryKey === "done") return "Completed because Jira statusCategory is done.";
+  if (categoryKey === "new" || categoryKey === "indeterminate") {
+    return "Active because Jira statusCategory is " + categoryKey + ".";
+  }
+  const name = typeof status === "string" ? status : status?.name || "";
+  if (workflowState === "completed" && COMPLETED_STATUS_PATTERN.test(name.trim())) {
+    return "Completed based on an explicit completed-status name; Jira statusCategory was unavailable.";
+  }
+  return "Unknown because Jira did not provide a recognised statusCategory and the status name does not safely establish completion.";
+}
+
 export function assessIssue(issue) {
   const fields = issue.fields || {};
   const summary = fields.summary || "";
@@ -77,6 +90,7 @@ export function assessIssue(issue) {
     status,
     statusCategory,
     workflowState,
+    workflowReason: explainWorkflowState(fields.status, workflowState),
     actionableNow: workflowState === "active",
     updated: fields.updated || null,
     checks,
@@ -112,7 +126,12 @@ export function findPotentialOverlap(issues, threshold = 0.55) {
         pairs.push({
           similarity: Math.round(score * 100),
           issues: [left, right],
-          bothActionable: left.actionableNow && right.actionableNow
+          bothActionable: left.actionableNow && right.actionableNow,
+          classification: left.workflowState === "active" && right.workflowState === "active"
+            ? "current-opportunity"
+            : left.workflowState === "completed" || right.workflowState === "completed"
+              ? "retrospective"
+              : "needs-verification"
         });
       }
     }
