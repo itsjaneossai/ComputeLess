@@ -6,7 +6,7 @@ const COMPLETED_STATUS_PATTERN = /^(closed|resolved|done|complete(?:d)?|cancelle
 export function plainText(value) {
   if (!value) return "";
   if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.map(plainText).join(" ").replace(/\\s+/g, " ").trim();
+  if (Array.isArray(value)) return value.map(plainText).join(" ").replace(/\s+/g, " ").trim();
   if (typeof value === "object") {
     if (value.text) return value.text;
     return plainText(value.content || []);
@@ -57,7 +57,7 @@ export function assessIssue(issue) {
       label: "Discoverable labels",
       passed: labels.length > 0,
       detail: labels.length > 0
-        ? `Issue has ${labels.length} label(s).`
+        ? \`Issue has \${labels.length} label(s).\`
         : "No labels are attached; consider adding the team's agreed labels."
     },
     {
@@ -88,8 +88,8 @@ export function assessIssue(issue) {
 export function normalizeTitle(title) {
   return (title || "")
     .toLowerCase()
-    .replace(/[^a-z0-9\\s]/g, " ")
-    .split(/\\s+/)
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 
