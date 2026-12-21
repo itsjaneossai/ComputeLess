@@ -66,23 +66,64 @@ export async function analyzeProjectWork(payload, context) {
 
   const data = await response.json();
   const issues = data.issues || [];
-  const incomplete = issues
-    .map(assessIssue)
+  const reviewed = issues.map(assessIssue);
+  const incomplete = reviewed
     .filter((issue) => issue.passed < issue.total)
     .sort((a, b) => a.passed - b.passed);
+  const activeContextGaps = incomplete.filter((issue) => issue.workflowState === "active");
+  const retrospectiveContextGaps = incomplete.filter((issue) => issue.workflowState === "completed");
+  const unknownStatusContextGaps = incomplete.filter((issue) => issue.workflowState === "unknown");
 
   return {
     projectKey,
     sampleSize: issues.length,
     hasMore: Boolean(data.nextPageToken),
     scope: "Up to 50 most recently updated issues. Similarity is based on title-word overlap only.",
+    statusSummary: {
+      active: reviewed.filter((issue) => issue.workflowState === "active").length,
+      completed: reviewed.filter((issue) => issue.workflowState === "completed").length,
+      unknown: reviewed.filter((issue) => issue.workflowState === "unknown").length
+    },
     potentialOverlap: findPotentialOverlap(issues),
     issuesWithContextGaps: incomplete.slice(0, 10).map((issue) => ({
       key: issue.key,
       summary: issue.summary,
+      status: issue.status,
+      statusCategory: issue.statusCategory,
+      workflowState: issue.workflowState,
+      actionableNow: issue.actionableNow,
       missing: issue.checks.filter((check) => !check.passed).map((check) => check.label)
     })),
-    caveat: "These are signals for human review, not confirmed duplicates. No AI token usage, energy use, or compute savings are measured by this analysis."
+    priorityGroups: {
+      activeOpportunities: activeContextGaps.slice(0, 10).map((issue) => ({
+        key: issue.key,
+        summary: issue.summary,
+        status: issue.status,
+        statusCategory: issue.statusCategory,
+        workflowState: issue.workflowState,
+        actionableNow: true,
+        missing: issue.checks.filter((check) => !check.passed).map((check) => check.label)
+      })),
+      retrospectiveLessons: retrospectiveContextGaps.slice(0, 10).map((issue) => ({
+        key: issue.key,
+        summary: issue.summary,
+        status: issue.status,
+        statusCategory: issue.statusCategory,
+        workflowState: issue.workflowState,
+        actionableNow: false,
+        missing: issue.checks.filter((check) => !check.passed).map((check) => check.label)
+      })),
+      statusNeedsVerification: unknownStatusContextGaps.slice(0, 10).map((issue) => ({
+        key: issue.key,
+        summary: issue.summary,
+        status: issue.status,
+        statusCategory: issue.statusCategory,
+        workflowState: issue.workflowState,
+        actionableNow: false,
+        missing: issue.checks.filter((check) => !check.passed).map((check) => check.label)
+      }))
+    },
+    caveat: "These are signals for human review, not confirmed duplicates. Unknown statuses are not treated as active. No AI token usage, energy use, or compute savings are measured by this analysis."
   };
 }
 
