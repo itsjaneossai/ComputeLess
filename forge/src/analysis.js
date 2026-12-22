@@ -70,7 +70,7 @@ export function assessIssue(issue) {
       label: "Discoverable labels",
       passed: labels.length > 0,
       detail: labels.length > 0
-        ? \`Issue has \${labels.length} label(s).\`
+        ? `Issue has ${labels.length} label(s).`
         : "No labels are attached; consider adding the team's agreed labels."
     },
     {
