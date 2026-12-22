@@ -1,66 +1,64 @@
 # ComputeLess Privacy Policy
 
-**Effective date:** 22 December 2026
+**Effective date:** 22 December 2026  
+**Last updated:** 22 December 2026
 
-This policy explains how the ComputeLess Atlassian Forge app handles information when it is installed in Jira and used with its Rovo agent.
+This policy describes how the ComputeLess Atlassian Forge app handles information when installed in Jira and used with its Rovo agent. It applies to the Atlassian Forge integration only; the separate ComputeLess website may have different data practices.
 
-This policy applies to the Atlassian Forge integration only. The separate ComputeLess website may have different data practices.
+## Who operates ComputeLess
+
+ComputeLess is an independent project operated by its individual developer, Onyekachi Ossai. It is not an Atlassian product and is not affiliated with or endorsed by Atlassian.
+
+For support, privacy questions, or requests relating to information processed by the ComputeLess app, contact **ojhaine@gmail.com**.
 
 ## Information the app accesses
 
-When you use ComputeLess, the app requests Jira information that the signed-in user is already permitted to access. Depending on the feature, this can include:
+When a user invokes ComputeLess, the app accesses Jira information that the signed-in user is authorised to view. Depending on the feature, this may include issue keys, summaries, descriptions, labels, issue types, workflow statuses, last-updated timestamps, and Jira project names, keys, and types. Jira fields may contain personal information entered by users or their organisations.
 
-- Jira issue key and summary;
-- issue description and labels;
-- issue type and workflow status;
-- issue last-updated timestamp; and
-- Jira project name, key, and project type.
+## Purposes and lawful basis
 
-Descriptions and other issue fields may contain personal information if users have included it in Jira.
+ComputeLess uses the accessed Jira information to assess issue clarity and completeness, identify potentially overlapping issue titles for human review, identify missing issue context, and group findings by workflow status to support recommendations.
 
-## How information is used
+The app is designed to support human review. Similarity between issue titles is an indicator for investigation, not proof that issues are duplicates. ComputeLess does not automatically merge, close, or otherwise modify Jira issues. Its recommendations are not intended to make decisions producing legal or similarly significant effects about individuals.
 
-ComputeLess uses the accessed Jira information to:
-
-- assess the clarity and completeness of an individual issue;
-- identify potentially overlapping issue titles for human review;
-- identify missing issue context; and
-- group findings by Jira workflow status to provide recommendations.
-
-The app does not automatically merge, close, or otherwise modify Jira issues. Similarity between issue titles is a signal for review, not proof that issues are duplicates.
+Processing is undertaken to provide the functionality requested by the user or organisation and, where applicable, on the organisation's instructions and relevant lawful basis. The Jira site administrator and organisation remain responsible for determining whether information placed in Jira may appropriately be made available to installed apps.
 
 ## Storage and retention
 
-The current Forge integration processes Jira information during the requested app operation. It does not intentionally save Jira issue content or personal data to a separate ComputeLess database or persistent app storage.
+The current Forge integration processes Jira information as part of the requested app operation. ComputeLess does not intentionally save Jira issue content or personal data to a separate ComputeLess database or persistent app storage.
 
-The app does not operate its own analytics, advertising, or tracking database. Atlassian may process information, including operational or security logs, as part of providing the Forge and Jira services. Atlassian's own privacy terms and policies apply to that platform processing.
+Atlassian may process information, including operational, security, and diagnostic logs, to provide and secure Forge, Jira, and Rovo services. Atlassian's own privacy notices, terms, and retention practices apply to that platform processing. ComputeLess does not control Atlassian's independent processing or retention.
 
-## Sharing and third parties
+## Sharing and service providers
 
-ComputeLess does not sell Jira information or share it with advertising providers. The Forge integration obtains Jira information through Atlassian's platform and does not currently send issue content to an external AI provider or other third-party service.
+ComputeLess does not sell personal information or use Jira issue content for advertising. The Forge integration obtains Jira information through Atlassian's platform. Use of Forge and Rovo necessarily involves Atlassian's services, which process information under Atlassian's applicable terms and privacy documentation. The app does not intentionally transmit Jira issue content to a separate ComputeLess-operated analytics or advertising service.
 
-## Permissions and access
+## International processing
 
-ComputeLess uses the Jira work-reading permission declared by the app. Jira access is governed by the signed-in user's existing permissions and the site's app-installation settings. Users should avoid putting sensitive personal information into Jira issues unless their organisation's Jira policies permit it.
+Atlassian operates cloud services and may process information in locations outside the user's country. Consult Atlassian's privacy and data residency documentation for details of its processing locations and safeguards. ComputeLess does not independently control Atlassian's infrastructure or international transfers.
 
-## Security
+## Permissions and security
 
-The app relies on Atlassian Forge and Jira authentication and permission controls. No internet-connected service can guarantee absolute security; users should keep their Atlassian accounts secure and follow their organisation's access policies.
+ComputeLess uses the Jira work-reading permission declared by the app. Access is subject to the signed-in user's Jira permissions and the site's app-installation settings.
 
-## Your choices and questions
+The app relies on Atlassian Forge and Jira authentication and permission controls. No internet-connected service can guarantee absolute security. Users and organisations should protect their Atlassian accounts and apply appropriate access controls to Jira projects and issues.
 
-You can stop using ComputeLess and ask your Jira site administrator to uninstall the app. Access to Jira data through the app then stops.
+## Your privacy rights and choices
 
-For general support or privacy questions, contact the project owner through the ComputeLess GitHub repository:
+Depending on applicable law and the circumstances of processing, individuals may have rights to request access to personal information, correction, deletion, restriction, objection, or other rights provided by law.
 
-https://github.com/itsjaneossai/ComputeLess/issues
+For a privacy request concerning ComputeLess, email **ojhaine@gmail.com**. Please describe the request without sending passwords, access tokens, or unnecessary sensitive information. We may need to verify your identity and clarify the Jira site or issue concerned before responding.
 
-Please do not post private Jira issue content, personal information, credentials, or other sensitive data in a public GitHub issue. Ask for a private contact route if your request requires sharing personal information.
+You can stop using the app and ask your Jira site administrator to uninstall it. Uninstallation stops future access through the app, but does not delete information held in Jira or information Atlassian retains under its own policies.
+
+Individuals in Nigeria may also lodge a complaint with the Nigeria Data Protection Commission: https://ndpc.gov.ng/. This does not limit any other rights or remedies available under applicable law.
 
 ## Changes to this policy
 
-This policy may be updated when the app's functionality or data practices change. The effective date above will be updated when material changes are made.
+This policy may be updated when the app's features, service providers, or data practices change. The effective date and last-updated date will be revised when material changes are made.
 
 ## Contact
 
-ComputeLess project owner: https://github.com/itsjaneossai
+**ComputeLess project owner:** Onyekachi Ossai  
+**Email:** ojhaine@gmail.com  
+**Project:** https://github.com/itsjaneossai/ComputeLess
